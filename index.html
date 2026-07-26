@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Matrix2030</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --matrix-green: #00ff41;
+            --matrix-green-dark: #003b1f;
+            --matrix-green-glow: #00ff4188;
+            --matrix-bg: #0a0a0a;
+            --matrix-panel-bg: #0d0d0d;
+            --matrix-border: #00ff4133;
+            --matrix-text: #c8ffc8;
+            --matrix-dim: #005a1e;
+            --matrix-yellow: #ffff00;
+            --matrix-red: #ff3333;
+            --matrix-cyan: #00ffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comfortaa', cursive, sans-serif;
+            background: #000000;
+            color: var(--matrix-green);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+            letter-spacing: 0.5px;
+            line-height: 1.6;
+        }
+
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.55;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.85);
+            border-bottom: 2px solid var(--matrix-border);
+            padding: 15px 30px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 255, 65, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header .logo-icon {
+            font-size: 2.2rem;
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        .header .logo-link {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(180deg, #00ff41 0%, #00cc33 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .header h1:hover {
+            filter: drop-shadow(0 0 12px #00ff41);
+            transform: scale(1.02);
+        }
+
+        .header .version-tag {
+            font-size: 0.7rem;
+            color: var(--matrix-dim);
+            letter-spacing: 1px;
+            border: 1px solid var(--matrix-dim);
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 300;
+            margin-left: 5px;
+        }
+
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 6px #00ff41);
+            }
+
+            50% {
+                filter: drop-shadow(0 0 20px #00ff41) drop-shadow(0 0 40px #00ff4188);
+            }
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .nav-tab {
+            background: transparent;
+            color: var(--matrix-green);
+            border: 1px solid var(--matrix-border);
+            padding: 10px 18px;
+            cursor: pointer;
+            font-family: 'Comfortaa', cursive;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+        }
+
+        .nav-tab:hover {
+            background: rgba(0, 255, 65, 0.08);
+            border-color: var(--matrix-green);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+            text-shadow: 0 0 8px var(--matrix-green);
+        }
+
+        .nav-tab.active {
+            background: rgba(0, 255, 65, 0.12);
+            border-color: var(--matrix-green);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.35);
+            text-shadow: 0 0 10px var(--matrix-green);
+            font-weight: 700;
+            color: #00ff41;
+        }
+
+        .nav-tab .tab-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--matrix-green);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: blink 1.2s step-end infinite;
+        }
+
+        .nav-tab.active .tab-dot {
+            animation: blink 0.5s step-end infinite;
+            box-shadow: 0 0 10px var(--matrix-green);
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.15;
+            }
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-section {
+            display: none;
+            flex: 1;
+            animation: fadeSlideIn 0.5s ease;
+        }
+
+        .panel-section.active-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--matrix-border);
+            border-radius: 8px;
+            padding: 20px 24px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(0, 255, 65, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.5), transparent);
+        }
+
+        .panel h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            color: var(--matrix-green);
+            text-transform: uppercase;
+            border-bottom: 1px dashed var(--matrix-border);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel h2 .icon {
+            font-size: 1.3rem;
+        }
+
+        .panel-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .panel-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .nav-tabs {
+                justify-content: center;
+            }
+
+            .content-area {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.3rem;
+            }
+        }
+
+        .terminal-output {
+            background: #000000;
+            border: 1px solid #003300;
+            border-radius: 4px;
+            padding: 15px;
+            min-height: 180px;
+            max-height: 320px;
+            overflow-y: auto;
+            font-family: 'Courier New', 'Comfortaa', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: #00ff41;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .terminal-output .prompt {
+            color: #00cc33;
+        }
+
+        .terminal-output .cmd {
+            color: #ffff00;
+        }
+
+        .terminal-output .output-line {
+            color: #c8ffc8;
+        }
+
+        .terminal-output .error-line {
+            color: #ff4444;
+        }
+
+        .terminal-output .success-line {
+            color: #00ff88;
+        }
+
+        .terminal-output .info-line {
+            color: #00ccff;
+        }
+
+        .terminal-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .terminal-input-row .prompt-symbol {
+            color: #00ff41;
+            font-weight: 700;
+            font-size: 1rem;
+            white-space: nowrap;
+            font-family: 'Courier New', monospace;
+        }
+
+        .terminal-input-row input {
+            flex: 1;
+            background: #000000;
+            border: 1px solid #003300;
+            color: #00ff41;
+            padding: 10px 14px;
+            font-family: 'Courier New', 'Comfortaa', monospace;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .terminal-input-row input:focus {
+            border-color: #00ff41;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.25);
+        }
+
+        .terminal-input-row button {
+            background: transparent;
+            border: 1px solid var(--matrix-green);
+            color: var(--matrix-green);
+            padding: 10px 18px;
+            cursor: pointer;
+            font-family: 'Comfortaa', cursive;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .terminal-input-row button:hover {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .sys-monitor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .sys-monitor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sys-stat {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #002200;
+            padding: 12px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sys-stat .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #008833;
+            font-weight: 600;
+        }
+
+        .sys-stat .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #00ff41;
+            font-family: 'Courier New', 'Comfortaa', monospace;
+        }
+
+        .sys-stat .stat-bar {
+            height: 4px;
+            background: #001a00;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .sys-stat .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff41, #00cc33);
+            border-radius: 2px;
+            transition: width 0.8s ease;
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
+        }
+
+        .sys-stat .stat-bar-fill.warning {
+            background: linear-gradient(90deg, #ffff00, #ffaa00);
+            box-shadow: 0 0 8px rgba(255, 200, 0, 0.5);
+        }
+
+        .sys-stat .stat-bar-fill.danger {
+            background: linear-gradient(90deg, #ff4444, #cc0000);
+            box-shadow: 0 0 8px rgba(255, 50, 50, 0.5);
+        }
+
+        .cipher-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cipher-area textarea {
+            background: #000000;
+            border: 1px solid #003300;
+            color: #00ff41;
+            padding: 12px;
+            font-family: 'Courier New', 'Comfortaa', monospace;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            resize: vertical;
+            min-height: 80px;
+            letter-spacing: 1px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .cipher-area textarea:focus {
+            border-color: #00ff41;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+        }
+
+        .cipher-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-matrix {
+            background: transparent;
+            border: 1px solid var(--matrix-green);
+            color: var(--matrix-green);
+            padding: 10px 16px;
+            cursor: pointer;
+            font-family: 'Comfortaa', cursive;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .btn-matrix:hover {
+            background: rgba(0, 255, 65, 0.12);
+            box-shadow: 0 0 18px rgba(0, 255, 65, 0.3);
+            text-shadow: 0 0 6px #00ff41;
+        }
+
+        .btn-matrix.active-btn {
+            background: rgba(0, 255, 65, 0.18);
+            border-color: #00ff41;
+            box-shadow: 0 0 22px rgba(0, 255, 65, 0.4);
+        }
+
+        .cipher-result {
+            background: #000000;
+            border: 1px solid #003300;
+            border-radius: 4px;
+            padding: 12px;
+            font-family: 'Courier New', 'Comfortaa', monospace;
+            font-size: 0.85rem;
+            color: #ffff00;
+            word-break: break-all;
+            min-height: 40px;
+            letter-spacing: 1px;
+        }
+
+        .clock-display {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #00ff41;
+            text-shadow: 0 0 25px rgba(0, 255, 65, 0.7), 0 0 60px rgba(0, 255, 65, 0.3);
+            font-family: 'Courier New', 'Comfortaa', monospace;
+            padding: 10px 0;
+        }
+
+        .clock-date {
+            text-align: center;
+            color: #008833;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 2px solid var(--matrix-border);
+            padding: 16px 30px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--matrix-dim);
+            letter-spacing: 1px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .footer span {
+            white-space: nowrap;
+        }
+
+        .footer .footer-sep {
+            color: #003300;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #003300;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #005500;
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px);
+            opacity: 0.4;
+        }
+
+        .glitch-text {
+            animation: glitch 3s ease-in-out infinite;
+        }
+
+        @keyframes glitch {
+
+            0%,
+            90%,
+            100% {
+                text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff4188;
+            }
+
+            92% {
+                text-shadow: -2px 0 #ff0000, 2px 0 #00ffff;
+            }
+
+            94% {
+                text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
+            }
+
+            96% {
+                text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff4188;
+            }
+        }
+
+        .highlight-box {
+            border: 1px dashed var(--matrix-green);
+            padding: 8px 14px;
+            border-radius: 4px;
+            background: rgba(0, 255, 65, 0.03);
+            display: inline-block;
+            margin: 4px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="matrixCanvas"></canvas>
+    <div class="scanline-overlay"></div>
+
+    <div class="main-container">
+        <header class="header">
+            <div class="logo-area">
+                <span class="logo-icon">⬡</span>
+                <a href="index.html" class="logo-link" title="Volver al inicio">
+                    <h1 class="glitch-text">MATRIX<span style="color:#00cc33;">2030</span></h1>
+                </a>
+                <span class="version-tag">v3.0.7</span>
+            </div>
+            <nav class="nav-tabs" id="navTabs">
+                <button class="nav-tab active" data-section="terminal"><span class="tab-dot"></span>Terminal</button>
+                <button class="nav-tab" data-section="sistema"><span class="tab-dot"></span>Sistema</button>
+                <button class="nav-tab" data-section="cifrador"><span class="tab-dot"></span>Cifrador</button>
+                <button class="nav-tab" data-section="reloj"><span class="tab-dot"></span>Reloj</button>
+            </nav>
+        </header>
+
+        <div class="content-area">
+            <section class="panel-section active-section" id="section-terminal">
+                <div class="panel">
+                    <h2><span class="icon">💻</span> Terminal de Comandos Matrix2030</h2>
+                    <div class="terminal-output" id="terminalOutput">
+                        <span class="info-line">[SISTEMA]</span> Matrix2030 Kernel v3.0.7 inicializado...
+                        <span class="success-line">[OK]</span> Todos los módulos cargados correctamente.
+                        <span class="info-line">[INFO]</span> Escribe <span class="cmd">'help'</span> para ver los
+                        comandos disponibles.
+                        <span class="prompt">matrix2030@root:~$</span> _
+                    </div>
+                    <div class="terminal-input-row">
+                        <span class="prompt-symbol">➜ ~$</span>
+                        <input type="text" id="terminalInput" placeholder="Escribe un comando..." autofocus>
+                        <button id="terminalBtn">EJECUTAR</button>
+                    </div>
+                    <p style="font-size:0.7rem;color:#005a1e;margin-top:8px;">
+                        Comandos: help | clear | ls | pwd | echo | neofetch | fortune | top | ping | sudo | cat | banner
+                        | y más...
+                    </p>
+                </div>
+            </section>
+
+            <section class="panel-section" id="section-sistema">
+                <div class="panel-grid">
+                    <div class="panel">
+                        <h2><span class="icon">📊</span> Monitor del Sistema</h2>
+                        <div class="sys-monitor-grid" id="sysMonitor">
+                            <div class="sys-stat"><span class="stat-label">CPU Load</span><span class="stat-value"
+                                    id="cpuVal">42%</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill" id="cpuBar" style="width:42%;"></div>
+                                </div>
+                            </div>
+                            <div class="sys-stat"><span class="stat-label">Memoria RAM</span><span class="stat-value"
+                                    id="ramVal">68%</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill warning" id="ramBar" style="width:68%;"></div>
+                                </div>
+                            </div>
+                            <div class="sys-stat"><span class="stat-label">Red (bps)</span><span class="stat-value"
+                                    id="netVal">1.2 Gbps</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill" id="netBar" style="width:78%;"></div>
+                                </div>
+                            </div>
+                            <div class="sys-stat"><span class="stat-label">Disco SSD</span><span class="stat-value"
+                                    id="diskVal">55%</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill" id="diskBar" style="width:55%;"></div>
+                                </div>
+                            </div>
+                            <div class="sys-stat"><span class="stat-label">Temperatura</span><span class="stat-value"
+                                    id="tempVal">58°C</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill warning" id="tempBar" style="width:58%;"></div>
+                                </div>
+                            </div>
+                            <div class="sys-stat"><span class="stat-label">Uptime</span><span class="stat-value"
+                                    id="uptimeVal">127h 34m</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill" style="width:95%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-matrix" id="refreshSysBtn" style="margin-top:12px;">🔄 Actualizar
+                            Métricas</button>
+                    </div>
+                    <div class="panel">
+                        <h2><span class="icon">🛡️</span> Estado de Seguridad</h2>
+                        <div class="sys-monitor-grid">
+                            <div class="sys-stat"><span class="stat-label">Firewall</span><span class="stat-value"
+                                    style="color:#00ff88;">ACTIVO</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill" style="width:100%;"></div>
+                                </div>
+                            </div>
+                            <div class="sys-stat"><span class="stat-label">Amenazas Detectadas</span><span
+                                    class="stat-value" style="color:#ffff00;">2</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill warning" style="width:15%;"></div>
+                                </div>
+                            </div>
+                            <div class="sys-stat"><span class="stat-label">Encriptación</span><span class="stat-value"
+                                    style="color:#00ff88;">AES-256</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill" style="width:100%;"></div>
+                                </div>
+                            </div>
+                            <div class="sys-stat"><span class="stat-label">Conexiones Activas</span><span
+                                    class="stat-value">24</span>
+                                <div class="stat-bar">
+                                    <div class="stat-bar-fill" style="width:50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p style="margin-top:12px;font-size:0.75rem;color:#008833;">🟢 Sistema protegido | Última
+                            auditoría: <span id="lastAudit">2026-07-26 14:22:09</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="section-cifrador">
+                <div class="panel">
+                    <h2><span class="icon">🔐</span> Cifrador / Descifrador Matrix</h2>
+                    <div class="cipher-area">
+                        <label style="font-size:0.8rem;color:#008833;">Texto de entrada:</label>
+                        <textarea id="cipherInput" placeholder="Escribe el texto a cifrar o descifrar..."></textarea>
+                        <div class="cipher-buttons">
+                            <button class="btn-matrix active-btn" id="btnEncrypt">🔒 Cifrar (Base64)</button>
+                            <button class="btn-matrix" id="btnDecrypt">🔓 Descifrar (Base64)</button>
+                            <button class="btn-matrix" id="btnCaesarEnc">🔒 Cifrar (Caesar +3)</button>
+                            <button class="btn-matrix" id="btnCaesarDec">🔓 Descifrar (Caesar -3)</button>
+                            <button class="btn-matrix" id="btnReverse">↔️ Invertir Texto</button>
+                            <button class="btn-matrix" id="btnBinary">💾 A Binario</button>
+                            <button class="btn-matrix" id="btnClearCipher">🗑️ Limpiar</button>
+                        </div>
+                        <label style="font-size:0.8rem;color:#008833;">Resultado:</label>
+                        <div class="cipher-result" id="cipherResult">[Esperando entrada...]</div>
+                        <button class="btn-matrix" id="btnCopyResult" style="align-self:flex-start;">📋 Copiar
+                            Resultado</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section" id="section-reloj">
+                <div class="panel" style="text-align:center;">
+                    <h2 style="justify-content:center;"><span class="icon">🕐</span> Reloj del Sistema Matrix2030</h2>
+                    <div class="clock-display glitch-text" id="clockDisplay">00:00:00</div>
+                    <div class="clock-date" id="clockDate">---</div>
+                    <p style="margin-top:10px;color:#008833;font-size:0.8rem;">Zona horaria: <span
+                            id="clockTz">Europe/Madrid</span> | Sincronización atómica activa</p>
+                    <div style="margin-top:15px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+                        <button class="btn-matrix" id="btnToggleFormat">🔄 12h / 24h</button>
+                        <button class="btn-matrix" id="btnShowTimestamp">📅 Ver Timestamp UNIX</button>
+                    </div>
+                    <div class="cipher-result" id="timestampDisplay" style="margin-top:10px;text-align:center;">
+                        Timestamp: ---</div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer">
+            <span>© 2026 | Creado por Profesor Bill Papas</span>
+            <span class="footer-sep">|</span>
+            <span>© 2026 | Todos los Derechos Reservados</span>
+            <span class="footer-sep">|</span>
+            <span>Sistema Matrix2030™</span>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            // Canvas Matrix Rain
+            const canvas = document.getElementById('matrixCanvas');
+            const ctx = canvas.getContext('2d');
+            function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=<>?/\\|{}[]~^';
+            const charArray = chars.split('');
+            const fontSize = 14;
+            let columns = Math.floor(canvas.width / fontSize);
+            let drops = [];
+            function initDrops() {
+                columns = Math.floor(canvas.width / fontSize);
+                drops = [];
+                for (let i = 0; i < columns; i++) drops[i] = Math.random() * -100;
+            }
+            initDrops();
+            window.addEventListener('resize', initDrops);
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.font = fontSize + 'px "Courier New", "Comfortaa", monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const text = charArray[Math.floor(Math.random() * charArray.length)];
+                    const x = i * fontSize;
+                    const y = drops[i] * fontSize;
+                    const alpha = Math.random() * 0.6 + 0.3;
+                    ctx.fillStyle = `rgba(0, 255, 65, ${alpha})`;
+                    ctx.fillText(text, x, y);
+                    if (drops[i] > 0 && Math.random() > 0.92) {
+                        ctx.fillStyle = 'rgba(180, 255, 200, 0.9)';
+                        ctx.fillText(text, x, y);
+                    }
+                    if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            setInterval(drawMatrix, 42);
+
+            // Navegación
+            const navTabs = document.querySelectorAll('.nav-tab');
+            const sections = document.querySelectorAll('.panel-section');
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-section');
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    sections.forEach(s => s.classList.remove('active-section'));
+                    const el = document.getElementById('section-' + target);
+                    if (el) el.classList.add('active-section');
+                    if (target === 'terminal') setTimeout(() => document.getElementById('terminalInput')?.focus(), 200);
+                });
+            });
+
+            // Terminal
+            const terminalOutput = document.getElementById('terminalOutput');
+            const terminalInput = document.getElementById('terminalInput');
+            const terminalBtn = document.getElementById('terminalBtn');
+
+            function appendToTerminal(text, className = 'output-line') {
+                terminalOutput.innerHTML += `\n<span class="${className}">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
+                terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            }
+            function appendPrompt() {
+                terminalOutput.innerHTML += '\n<span class="prompt">matrix2030@root:~$</span> _';
+                terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            }
+
+            function executeCommand(cmd) {
+                const trimmed = cmd.trim();
+                const lower = trimmed.toLowerCase();
+                appendToTerminal(`${trimmed}`, 'cmd');
+                if (trimmed === '') { appendPrompt(); return; }
+
+                // Nuevos comandos ampliados
+                if (lower === 'help') {
+                    appendToTerminal('━━━━━━ COMANDOS DISPONIBLES ━━━━━━', 'info-line');
+                    appendToTerminal('  help            - Muestra esta ayuda');
+                    appendToTerminal('  clear           - Limpia la terminal');
+                    appendToTerminal('  ls              - Lista archivos y directorios');
+                    appendToTerminal('  pwd             - Directorio de trabajo actual');
+                    appendToTerminal('  echo [texto]    - Imprime un mensaje');
+                    appendToTerminal('  date            - Fecha y hora actual');
+                    appendToTerminal('  whoami          - Identidad del usuario');
+                    appendToTerminal('  neofetch        - Información del sistema con ASCII');
+                    appendToTerminal('  fortune         - Mensaje de la fortuna');
+                    appendToTerminal('  top             - Procesos en ejecución (simulado)');
+                    appendToTerminal('  ping [host]     - Prueba de conexión');
+                    appendToTerminal('  sudo [comando]  - Intento de ejecutar como root');
+                    appendToTerminal('  cat [archivo]   - Muestra contenido de un archivo');
+                    appendToTerminal('  banner [texto]  - Muestra texto en grande');
+                    appendToTerminal('  status          - Estado del sistema');
+                    appendToTerminal('  scan            - Escanea la red local');
+                    appendToTerminal('  encrypt [t]     - Cifra en Base64');
+                    appendToTerminal('  decrypt [t]     - Descifra Base64');
+                    appendToTerminal('  matrix          - Modo Matrix visual');
+                    appendToTerminal('  hack            - Simula un ataque ético');
+                    appendToTerminal('  sysinfo         - Información detallada');
+                    appendToTerminal('  version         - Versión del sistema');
+                    appendToTerminal('  reboot          - Reinicia terminal');
+                    appendToTerminal('  exit            - Cierra sesión');
+                    appendToTerminal('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info-line');
+                } else if (lower === 'clear') {
+                    terminalOutput.innerHTML = '';
+                    appendToTerminal('[TERMINAL LIMPIADA]', 'success-line');
+                } else if (lower === 'ls') {
+                    appendToTerminal('Documentos  Descargas  Imágenes  Música  Videos', 'output-line');
+                    appendToTerminal('proyectos/  system.log  matrix.conf  README.md', 'output-line');
+                } else if (lower === 'pwd') {
+                    appendToTerminal('/home/matrix2030', 'success-line');
+                } else if (lower.startsWith('echo ')) {
+                    appendToTerminal(trimmed.substring(5), 'output-line');
+                } else if (lower === 'date') {
+                    appendToTerminal(new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }), 'info-line');
+                } else if (lower === 'whoami') {
+                    appendToTerminal('Usuario: matrix2030 | Nivel: ROOT | ID: 0x7F3A', 'success-line');
+                } else if (lower === 'neofetch') {
+                    appendToTerminal('        .-/+oossssoo+/-.               matrix2030@MatrixOS', 'output-line');
+                    appendToTerminal('    `:sdNMMMMMMMMMMMMMNNds:`           OS: Matrix2030 v3.0.7', 'output-line');
+                    appendToTerminal('  /dNMMMMMMMMMMMMMMMMMMMMMMNd/         Kernel: Linux 6.8.0-matrix', 'output-line');
+                    appendToTerminal('+mMMMMMMMMMMMMMMNMMMMMMMMMMMMMMm+       Uptime: 127h 34m', 'output-line');
+                    appendToTerminal('yNMMMMMMMNNNmmmmmmmNNNMMMMMMMMMNy      Shell: matrix-term 1.2', 'output-line');
+                    appendToTerminal('  -+shdmmNNNNNNNNNNmmdhso+-           CPU: 42% | RAM: 68%', 'output-line');
+                } else if (lower === 'fortune') {
+                    const fortunes = [
+                        "El verdadero hacker no teme a la oscuridad, la crea.",
+                        "En la Matrix, el código es poesía.",
+                        "Sigue al conejo blanco...",
+                        "No hay cuchara.",
+                        "Conocimiento es poder. Poder es control.",
+                        "Toda tecnología suficientemente avanzada es indistinguible de la magia."
+                    ];
+                    appendToTerminal(fortunes[Math.floor(Math.random() * fortunes.length)], 'success-line');
+                } else if (lower === 'top') {
+                    appendToTerminal('PID   USUARIO   %CPU   %MEM   COMANDO', 'info-line');
+                    appendToTerminal('1     root      0.0    0.2    systemd', 'output-line');
+                    appendToTerminal('423   matrix    12.3   8.1    matrix-daemon', 'output-line');
+                    appendToTerminal('587   neo       42.1   15.3   matrix-sim', 'output-line');
+                    appendToTerminal('602   trinity   5.2    3.4    ssh-agent', 'output-line');
+                } else if (lower.startsWith('ping ')) {
+                    const host = trimmed.substring(5).trim();
+                    if (host) {
+                        appendToTerminal(`PING ${host} (192.168.1.${Math.floor(Math.random() * 254)}) 56(84) bytes.`, 'info-line');
+                        appendToTerminal(`64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=0.${Math.floor(Math.random() * 9)} ms`, 'output-line');
+                        appendToTerminal(`--- ${host} ping statistics ---`, 'info-line');
+                        appendToTerminal(`1 packets transmitted, 1 received, 0% packet loss`, 'success-line');
+                    } else {
+                        appendToTerminal('Uso: ping [dirección]', 'error-line');
+                    }
+                } else if (lower.startsWith('sudo ')) {
+                    appendToTerminal('🔐 Intentando ejecutar con privilegios elevados...', 'info-line');
+                    appendToTerminal('Error: Permiso denegado. No eres root (es broma).', 'error-line');
+                } else if (lower.startsWith('cat ')) {
+                    const file = trimmed.substring(4).trim();
+                    if (file) {
+                        appendToTerminal(`Mostrando contenido de ${file}:`, 'info-line');
+                        appendToTerminal('"El secreto de la Matrix es que no hay secreto."', 'output-line');
+                    } else {
+                        appendToTerminal('Uso: cat [archivo]', 'error-line');
+                    }
+                } else if (lower.startsWith('banner ')) {
+                    const text = trimmed.substring(7).trim();
+                    if (text) {
+                        appendToTerminal(text.split('').map(c => c.toUpperCase()).join('  '), 'success-line');
+                    } else {
+                        appendToTerminal('Uso: banner [texto]', 'error-line');
+                    }
+                } else if (lower === 'status') {
+                    appendToTerminal('CPU: 42% | RAM: 68% | RED: ACTIVA | DISCO: 55% | TEMP: 58°C', 'info-line');
+                } else if (lower === 'scan') {
+                    appendToTerminal('Escaneando red...', 'info-line');
+                    appendToTerminal('  [192.168.1.1]   Router - ONLINE', 'output-line');
+                    appendToTerminal('  [192.168.1.24]  Terminal Matrix - ONLINE', 'output-line');
+                    appendToTerminal('Escaneo completado.', 'success-line');
+                } else if (lower === 'matrix') {
+                    appendToTerminal('🌐 Despertando a la Matrix...', 'info-line');
+                    appendToTerminal('Sigue al conejo blanco... 🐇', 'output-line');
+                } else if (lower === 'hack') {
+                    appendToTerminal('⏳ Hackeando... (simulación)', 'info-line');
+                    appendToTerminal('  [████████████] 100% - Detectado. Es broma.', 'error-line');
+                } else if (lower === 'sysinfo') {
+                    appendToTerminal('SO: Matrix2030 OS v3.0.7 | Kernel: 6.8.0-matrix', 'info-line');
+                } else if (lower === 'version') {
+                    appendToTerminal('Matrix2030 Sistema v3.0.7 | Build 20260726', 'success-line');
+                } else if (lower === 'reboot') {
+                    appendToTerminal('Reiniciando...', 'info-line');
+                    setTimeout(() => {
+                        terminalOutput.innerHTML = '';
+                        appendToTerminal('[SISTEMA REINICIADO]', 'success-line');
+                        appendPrompt();
+                    }, 600);
+                    return;
+                } else if (lower === 'exit') {
+                    appendToTerminal('Cerrando sesión... Hasta la próxima.', 'info-line');
+                } else if (lower.startsWith('encrypt ')) {
+                    const text = trimmed.substring(8).trim();
+                    if (text) {
+                        try {
+                            appendToTerminal(btoa(unescape(encodeURIComponent(text))), 'success-line');
+                        } catch (e) { appendToTerminal('Error al cifrar.', 'error-line'); }
+                    } else appendToTerminal('Uso: encrypt [texto]', 'error-line');
+                } else if (lower.startsWith('decrypt ')) {
+                    const text = trimmed.substring(8).trim();
+                    if (text) {
+                        try {
+                            appendToTerminal(decodeURIComponent(escape(atob(text))), 'success-line');
+                        } catch (e) { appendToTerminal('Error Base64.', 'error-line'); }
+                    } else appendToTerminal('Uso: decrypt [texto]', 'error-line');
+                } else {
+                    appendToTerminal(`Comando no reconocido: "${trimmed}". Escribe "help".`, 'error-line');
+                }
+                appendPrompt();
+            }
+
+            terminalBtn.addEventListener('click', () => {
+                const cmd = terminalInput.value;
+                terminalInput.value = '';
+                executeCommand(cmd);
+            });
+            terminalInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const cmd = terminalInput.value;
+                    terminalInput.value = '';
+                    executeCommand(cmd);
+                }
+            });
+
+            // Monitor del sistema
+            function updateSystemMetrics() {
+                const cpu = Math.floor(Math.random() * 35) + 25;
+                const ram = Math.floor(Math.random() * 30) + 50;
+                const net = (Math.random() * 1.5 + 0.5).toFixed(1);
+                const disk = Math.floor(Math.random() * 15) + 48;
+                const temp = Math.floor(Math.random() * 20) + 48;
+                document.getElementById('cpuVal').textContent = cpu + '%';
+                document.getElementById('cpuBar').style.width = cpu + '%';
+                document.getElementById('ramVal').textContent = ram + '%';
+                document.getElementById('ramBar').style.width = ram + '%';
+                document.getElementById('netVal').textContent = net + ' Gbps';
+                document.getElementById('netBar').style.width = (parseFloat(net) / 2 * 100) + '%';
+                document.getElementById('diskVal').textContent = disk + '%';
+                document.getElementById('diskBar').style.width = disk + '%';
+                document.getElementById('tempVal').textContent = temp + '°C';
+                document.getElementById('tempBar').style.width = temp + '%';
+                const ramBar = document.getElementById('ramBar');
+                const tempBar = document.getElementById('tempBar');
+                ramBar.className = 'stat-bar-fill' + (ram > 75 ? ' danger' : ram > 60 ? ' warning' : '');
+                tempBar.className = 'stat-bar-fill' + (temp > 70 ? ' danger' : temp > 55 ? ' warning' : '');
+                document.getElementById('lastAudit').textContent = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }).replace(',', '');
+            }
+            document.getElementById('refreshSysBtn').addEventListener('click', updateSystemMetrics);
+            setInterval(() => {
+                if (document.getElementById('section-sistema').classList.contains('active-section')) updateSystemMetrics();
+            }, 5000);
+
+            // Cifrador
+            const cipherInput = document.getElementById('cipherInput');
+            const cipherResult = document.getElementById('cipherResult');
+            function setActiveCipherBtn(activeBtn) {
+                document.querySelectorAll('#section-cifrador .btn-matrix').forEach(b => b.classList.remove('active-btn'));
+                if (activeBtn) activeBtn.classList.add('active-btn');
+            }
+            document.getElementById('btnEncrypt').addEventListener('click', function () {
+                setActiveCipherBtn(this);
+                const text = cipherInput.value;
+                if (!text) { cipherResult.textContent = '[Error: No hay texto]'; cipherResult.style.color = '#ff4444'; return; }
+                try {
+                    cipherResult.textContent = btoa(unescape(encodeURIComponent(text)));
+                    cipherResult.style.color = '#00ff41';
+                } catch (e) { cipherResult.textContent = '[Error al cifrar]'; cipherResult.style.color = '#ff4444'; }
+            });
+            document.getElementById('btnDecrypt').addEventListener('click', function () {
+                setActiveCipherBtn(this);
+                const text = cipherInput.value.trim();
+                if (!text) { cipherResult.textContent = '[Error: No hay texto]'; cipherResult.style.color = '#ff4444'; return; }
+                try {
+                    cipherResult.textContent = decodeURIComponent(escape(atob(text)));
+                    cipherResult.style.color = '#ffff00';
+                } catch (e) { cipherResult.textContent = '[Error Base64]'; cipherResult.style.color = '#ff4444'; }
+            });
+            document.getElementById('btnCaesarEnc').addEventListener('click', function () {
+                setActiveCipherBtn(this);
+                const text = cipherInput.value;
+                if (!text) { cipherResult.textContent = '[Error: No hay texto]'; cipherResult.style.color = '#ff4444'; return; }
+                let result = '';
+                for (let char of text) {
+                    if (char.match(/[a-zA-Z]/)) {
+                        const code = char.charCodeAt(0);
+                        const base = code >= 65 && code <= 90 ? 65 : 97;
+                        result += String.fromCharCode(((code - base + 3) % 26) + base);
+                    } else result += char;
+                }
+                cipherResult.textContent = result; cipherResult.style.color = '#00ff41';
+            });
+            document.getElementById('btnCaesarDec').addEventListener('click', function () {
+                setActiveCipherBtn(this);
+                const text = cipherInput.value;
+                if (!text) { cipherResult.textContent = '[Error: No hay texto]'; cipherResult.style.color = '#ff4444'; return; }
+                let result = '';
+                for (let char of text) {
+                    if (char.match(/[a-zA-Z]/)) {
+                        const code = char.charCodeAt(0);
+                        const base = code >= 65 && code <= 90 ? 65 : 97;
+                        result += String.fromCharCode(((code - base - 3 + 26) % 26) + base);
+                    } else result += char;
+                }
+                cipherResult.textContent = result; cipherResult.style.color = '#ffff00';
+            });
+            document.getElementById('btnReverse').addEventListener('click', function () {
+                setActiveCipherBtn(this);
+                const text = cipherInput.value;
+                if (!text) { cipherResult.textContent = '[Error: No hay texto]'; cipherResult.style.color = '#ff4444'; return; }
+                cipherResult.textContent = text.split('').reverse().join(''); cipherResult.style.color = '#00ff88';
+            });
+            document.getElementById('btnBinary').addEventListener('click', function () {
+                setActiveCipherBtn(this);
+                const text = cipherInput.value;
+                if (!text) { cipherResult.textContent = '[Error: No hay texto]'; cipherResult.style.color = '#ff4444'; return; }
+                let result = '';
+                for (let i = 0; i < text.length; i++) result += text.charCodeAt(i).toString(2).padStart(8, '0') + ' ';
+                cipherResult.textContent = result.trim(); cipherResult.style.color = '#00ff41';
+            });
+            document.getElementById('btnClearCipher').addEventListener('click', function () {
+                cipherInput.value = '';
+                cipherResult.textContent = '[Esperando entrada...]'; cipherResult.style.color = '#008833';
+                setActiveCipherBtn(null);
+            });
+            document.getElementById('btnCopyResult').addEventListener('click', function () {
+                const text = cipherResult.textContent;
+                if (text && text !== '[Esperando entrada...]' && !text.startsWith('[Error')) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        const orig = cipherResult.textContent;
+                        cipherResult.textContent = '✅ ¡Copiado!'; cipherResult.style.color = '#00ff88';
+                        setTimeout(() => { cipherResult.textContent = orig; cipherResult.style.color = '#00ff41'; }, 1500);
+                    }).catch(() => alert('No se pudo copiar.'));
+                }
+            });
+
+            // Reloj
+            let clockFormat24 = true;
+            const clockDisplay = document.getElementById('clockDisplay');
+            const clockDateEl = document.getElementById('clockDate');
+            function updateClock() {
+                const now = new Date();
+                const tz = 'Europe/Madrid';
+                const timeStr = now.toLocaleTimeString('es-ES', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: !clockFormat24 });
+                const dateStr = now.toLocaleDateString('es-ES', { timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                clockDisplay.textContent = timeStr;
+                clockDateEl.textContent = dateStr;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+            document.getElementById('btnToggleFormat').addEventListener('click', function () {
+                clockFormat24 = !clockFormat24;
+                this.textContent = clockFormat24 ? '🔄 12h / 24h' : '🔄 24h / 12h';
+                updateClock();
+            });
+            document.getElementById('btnShowTimestamp').addEventListener('click', function () {
+                const ts = Math.floor(Date.now() / 1000);
+                document.getElementById('timestampDisplay').textContent = `Timestamp UNIX: ${ts} | Hex: 0x${ts.toString(16).toUpperCase()}`;
+                document.getElementById('timestampDisplay').style.color = '#00ff41';
+            });
+
+            updateSystemMetrics();
+            setTimeout(() => document.getElementById('terminalInput')?.focus(), 300);
+        })();
+    </script>
+</body>
+
+</html>
